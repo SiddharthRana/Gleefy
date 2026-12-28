@@ -15,7 +15,10 @@ export default function DreamTeamPage() {
       <p className="mt-3 mb-8 text-lg text-muted">
         Draft a squad blind, one random card at a time. Then the room argues who wins.
       </p>
-      <DreamTeamPlayer />
+      {/* People type names here: a long unbroken one wraps instead of widening the page. */}
+      <div className="wrap-anywhere">
+        <DreamTeamPlayer />
+      </div>
     </div>
   );
 }

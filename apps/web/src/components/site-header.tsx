@@ -24,7 +24,7 @@ export function SiteHeader() {
             <li>
               <Link
                 href="/games"
-                className="nav-link inline-flex min-h-12 items-center whitespace-nowrap rounded-full px-2.5 hover:bg-surface-muted sm:px-4"
+                className="nav-link inline-flex min-h-12 items-center whitespace-nowrap rounded-full px-1.5 hover:bg-surface-muted min-[360px]:px-2.5 sm:px-4"
               >
                 Games
               </Link>
@@ -32,7 +32,7 @@ export function SiteHeader() {
             <li>
               <Link
                 href="/play"
-                className="nav-link inline-flex min-h-12 items-center whitespace-nowrap rounded-full px-2.5 hover:bg-surface-muted sm:px-4"
+                className="nav-link inline-flex min-h-12 items-center whitespace-nowrap rounded-full px-1.5 hover:bg-surface-muted min-[360px]:px-2.5 sm:px-4"
               >
                 Play
               </Link>
@@ -41,7 +41,7 @@ export function SiteHeader() {
             <li className="hidden md:block">
               <Link
                 href="/how-to-play"
-                className="nav-link inline-flex min-h-12 items-center whitespace-nowrap rounded-full px-2.5 hover:bg-surface-muted sm:px-4"
+                className="nav-link inline-flex min-h-12 items-center whitespace-nowrap rounded-full px-1.5 hover:bg-surface-muted min-[360px]:px-2.5 sm:px-4"
               >
                 How to play
               </Link>

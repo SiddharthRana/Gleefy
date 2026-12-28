@@ -34,7 +34,11 @@ export function PremiumTag() {
   if (premium === false) return null;
   return (
     <span className={`premium-tag${unknownPremium(premium)}`} title="Gleefy Premium is unlocked">
-      Premium
+      {/* Narrow phones show just the star, so the level chip and avatar still fit. */}
+      <span aria-hidden="true" className="min-[400px]:hidden">
+        ★
+      </span>
+      <span className="sr-only min-[400px]:not-sr-only">Premium</span>
     </span>
   );
 }
