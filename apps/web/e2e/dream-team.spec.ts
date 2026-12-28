@@ -142,6 +142,9 @@ for (const [kind, letter] of [
     await page.getByRole('button', { name: 'See the verdict' }).click();
     await expect(page.getByRole('heading', { name: /^The room says/ })).toBeVisible();
     await fits('verdict');
+    // With the level badge now showing, the header keeps its side margin (fonts vary by system).
+    const nav = await page.getByRole('navigation', { name: 'Main' }).boundingBox();
+    expect(nav!.x + nav!.width).toBeLessThanOrEqual(304);
   });
 }
 
