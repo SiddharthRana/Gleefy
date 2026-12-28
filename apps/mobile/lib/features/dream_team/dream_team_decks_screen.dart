@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -55,7 +55,7 @@ class DreamTeamDecksScreen extends ConsumerWidget {
           for (final d in decks)
             Card(
               child: ListTile(
-                title: Text(d.name),
+                title: Text(d.name, maxLines: 2, overflow: TextOverflow.ellipsis),
                 subtitle: Text(l.dtCustomDeckInfo(d.cards.length)),
                 trailing: const Icon(Icons.edit_outlined),
                 onTap: () => context.push('/dream-team/decks/${d.id}'),
@@ -261,7 +261,7 @@ class _DreamTeamDeckEditorState extends ConsumerState<DreamTeamDeckEditor> {
                   name: name,
                   size: 44,
                 ),
-                title: Text(name),
+                title: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -236,7 +236,11 @@ class LineupCard extends StatelessWidget {
     return Card(
       child: ListTile(
         leading: const Icon(Icons.groups_rounded),
-        title: Text(names.isEmpty ? l.setupPlayersNone : names.join(', ')),
+        title: Text(
+          names.isEmpty ? l.setupPlayersNone : names.join(', '),
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+        ),
         trailing: TextButton(onPressed: () => context.push('/players'), child: Text(l.setupPlayersEdit)),
       ),
     );

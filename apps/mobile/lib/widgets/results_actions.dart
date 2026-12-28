@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -58,7 +58,7 @@ class ResultsActions extends ConsumerWidget {
                 onClear();
                 context.pushReplacement(setupRoute(mode));
               },
-              child: Text(l.resultsChangeSetup),
+              child: Text(l.resultsChangeSetup, textAlign: TextAlign.center),
             ),
           ),
           const SizedBox(width: GfSpace.s3),
@@ -69,7 +69,7 @@ class ResultsActions extends ConsumerWidget {
                   onPlayAgain();
                   context.pushReplacement(playRoute(mode));
                 },
-                child: Text(l.resultsPlayAgain),
+                child: Text(l.resultsPlayAgain, textAlign: TextAlign.center),
               ),
             ),
           ),

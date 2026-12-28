@@ -3,22 +3,23 @@ packages:
   - 'apps/web'
   - 'packages/*'
 
-onlyBuiltDependencies:
-  - '@swc/core'
-  - '@nestjs/core'
-  - esbuild
-  - sharp
-  - unrs-resolver
+# Packages allowed to run install scripts (true) or knowingly not (false).
+allowBuilds:
+  '@swc/core': true
+  '@nestjs/core': true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
   # Cloudflare's local runtime, used by `wrangler pages dev` in the web e2e tests.
-  - workerd
+  workerd: true
+  # Telemetry postinstall shipped with swagger-ui; intentionally not run.
+  '@scarf/scarf': false
 
-# Telemetry postinstall shipped with swagger-ui; intentionally not run.
-ignoredBuiltDependencies:
-  - '@scarf/scarf'
-
-# Patched versions of transitive dependencies of @sentry/node (GHSA-g3hv-75wg-m249, GHSA-3g3m-2fjr-6pw4,
-# GHSA-cf2h-pxjq-68xw) and @nestjs/swagger (GHSA-mc5p-3gj7-h877).
+# Patched versions of transitive dependencies of @sentry/node, @nestjs/swagger and others, where the
+# parent package still allows a vulnerable release. Check with `pnpm audit --prod`.
 overrides:
-  minimatch@<11.0.7: 11.0.7
-  es-toolkit@>=1.26.0 <1.53.1: 1.53.1
-  glob@>=9.0.0 <=14.0.1: ^14.0.2
+  minimatch@<11.0.10: ^11.0.10
+  glob@>=9.0.0 <14.0.6: ^14.0.6
+  es-toolkit@>=1.26.0 <1.53.1: ^1.53.1
+  semver@>=7.0.0 <7.8.6: ^7.8.6
+  semver@>=6.0.0 <6.3.2: ^6.3.2

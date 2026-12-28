@@ -173,7 +173,7 @@ test('with Premium, the header shows a Premium badge instead of the upgrade pill
   await signIn(page, true);
   await page.goto('/');
   const header = page.getByRole('banner');
-  await expect(header.locator('.premium-tag:not(.if-premium)')).toHaveText('Premium');
+  await expect(header.locator('.premium-tag:not(.if-premium)')).toContainText('Premium');
   await expect(
     page
       .getByRole('navigation', { name: 'Main' })

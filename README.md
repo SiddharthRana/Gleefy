@@ -55,9 +55,9 @@ docs/                  BUILD_PROMPT, PROGRESS, DECISIONS, QA checklist, brand as
 
 | Tool     | Version                                                           |
 | -------- | ----------------------------------------------------------------- |
-| Node.js  | 22 LTS (`.nvmrc`)                                                 |
-| pnpm     | 10 (`corepack enable` picks up the pinned version)                |
-| Flutter  | 3.47 stable (Dart 3.13)                                           |
+| Node.js  | 24 LTS (`.nvmrc`)                                                 |
+| pnpm     | 12 (`corepack enable` picks up the pinned version)                |
+| Flutter  | 3.50 stable (Dart 3.14)                                           |
 | Android  | Android SDK + Java 17 for APK builds                              |
 | Postgres | 17 with `psql`, for the database tests (optional; Docker is fine) |
 
@@ -126,7 +126,7 @@ CI (`.github/workflows/ci.yml`) runs all of the above on pull requests and on pu
 Nothing is deployed yet. The CI workflow deploys from `main` only after you approve each target: backend (Supabase migrations + API on Fly.io), website (Cloudflare Pages) and Android (Google Play). Every target is off until its accounts and secrets exist. Setup and rollback: [`docs/deployment.md`](docs/deployment.md).
 
 - **Website:** a static export (`pnpm --filter @gleefy/web build` → `apps/web/out/`) served by Cloudflare Pages, with headers from `apps/web/public/_headers`. Set the `NEXT_PUBLIC_*` variables above at build time.
-- **API:** any Node 22 host (Fly.io, Render, a small VM): `pnpm --filter @gleefy/api build && node apps/api/dist/main.js`, with the env from `apps/api/.env.example`, `TRUST_PROXY_HOPS` set behind a proxy, liveness `/health` and readiness `/ready`. Database and auth: a Supabase project with `supabase/migrations` applied. Full steps in `docs/payments-setup.md`.
+- **API:** any Node 24 host (Fly.io, Render, a small VM): `pnpm --filter @gleefy/api build && node apps/api/dist/main.js`, with the env from `apps/api/.env.example`, `TRUST_PROXY_HOPS` set behind a proxy, liveness `/health` and readiness `/ready`. Database and auth: a Supabase project with `supabase/migrations` applied. Full steps in `docs/payments-setup.md`.
 - **Android:** build an app bundle signed with the upload key (see `apps/mobile/README.md`). New personal Play Console accounts must run a closed test with at least 12 testers for 14 consecutive days before production access.
 
 ## Troubleshooting

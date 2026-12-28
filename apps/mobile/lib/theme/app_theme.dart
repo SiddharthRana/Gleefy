@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'page_transitions.dart';
 import 'tokens.g.dart';
@@ -153,7 +153,13 @@ ThemeData buildTheme(Brightness brightness, {bool reduceMotion = false}) {
     ),
     chipTheme: base.chipTheme.copyWith(
       shape: const StadiumBorder(),
-      labelStyle: text.labelLarge?.copyWith(fontSize: GfFontSize.sm),
+      labelStyle: text.labelLarge?.copyWith(
+        fontSize: GfFontSize.sm,
+        // A selected chip is filled with the bright accent, so its label has to go dark.
+        color: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? scheme.onSecondaryContainer : scheme.onSurface,
+        ),
+      ),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: SegmentedButton.styleFrom(minimumSize: const Size(GfTouch.min, GfTouch.min)),

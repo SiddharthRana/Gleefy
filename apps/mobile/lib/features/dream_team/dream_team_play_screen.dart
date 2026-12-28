@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -75,7 +75,7 @@ class _DreamTeamPlayScreenState extends ConsumerState<DreamTeamPlayScreen> {
         progress: game.placed / game.slots,
         onQuit: controller.clear,
         body: Center(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.all(GfSpace.s6),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -94,7 +94,7 @@ class _DreamTeamPlayScreenState extends ConsumerState<DreamTeamPlayScreen> {
           ),
         ),
         bottom: Pressable(
-          child: FilledButton(onPressed: () => setState(() => _handover = false), child: Text(l.dtReady(name))),
+          child: FilledButton(onPressed: () => setState(() => _handover = false), child: _OneLine(l.dtReady(name))),
         ),
       );
     }
@@ -131,7 +131,7 @@ class _DreamTeamPlayScreenState extends ConsumerState<DreamTeamPlayScreen> {
           const SizedBox(height: GfSpace.s3),
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            title: Text(l.dtTheirTeam(other)),
+            title: _OneLine(l.dtTheirTeam(other)),
             children: [_TeamSlots(game: game, side: 1 - side, compact: true)],
           ),
         ],
@@ -330,30 +330,34 @@ class _TeamSlots extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: GfSpace.s3, vertical: compact ? GfSpace.s2 : GfSpace.s3),
                     child: Row(
                       children: [
-                        SizedBox(width: 110, child: Text(roles[i].name, style: theme.textTheme.labelLarge)),
+                        if (team[i] != null && game.card(team[i])!.photo != null) ...[
+                          CardPhoto(path: game.card(team[i])!.photo, name: game.card(team[i])!.name, size: 40),
+                          const SizedBox(width: GfSpace.s3),
+                        ],
+                        // The name sits under the role, so a long one gets the whole width.
                         Expanded(
-                          child: team[i] == null
-                              ? Text(l.dtEmptySlot, style: TextStyle(color: palette.textMuted))
-                              : PopIn(
-                                  child: Row(
-                                    children: [
-                                      if (game.card(team[i])!.photo != null) ...[
-                                        CardPhoto(
-                                          path: game.card(team[i])!.photo,
-                                          name: game.card(team[i])!.name,
-                                          size: 32,
-                                        ),
-                                        const SizedBox(width: GfSpace.s2),
-                                      ],
-                                      Flexible(
-                                        child: Text(
-                                          game.card(team[i])!.name,
-                                          style: const TextStyle(fontWeight: FontWeight.w700),
-                                        ),
-                                      ),
-                                    ],
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                roles[i].name,
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  color: team[i] == null ? null : palette.textMuted,
+                                ),
+                              ),
+                              if (team[i] == null)
+                                Text(l.dtEmptySlot, style: TextStyle(color: palette.textMuted))
+                              else
+                                PopIn(
+                                  child: Text(
+                                    game.card(team[i])!.name,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontWeight: FontWeight.w700),
                                   ),
                                 ),
+                            ],
+                          ),
                         ),
                         if (team[i] == null && onTapEmpty != null)
                           Icon(Icons.add_circle_outline_rounded, color: theme.colorScheme.primary),
@@ -405,6 +409,9 @@ class _VoteCard extends StatelessWidget {
                 children: [
                   Text(
                     sideName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
                     style: TextStyle(color: palette.onOption, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: GfSpace.s1),
@@ -414,6 +421,8 @@ class _VoteCard extends StatelessWidget {
                   ],
                   Text(
                     card.name,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineSmall?.copyWith(color: palette.onOption),
                   ),
@@ -454,7 +463,9 @@ class _DreamTeamResults extends ConsumerWidget {
 
     String verdict(DreamTeamVerdict v, String Function(String, int, int) win, String Function(int, int) tie) {
       final w = v.winner;
-      return w == null ? tie(v.scores[0], v.scores[1]) : win(game.sides[w], v.scores[w], v.scores[1 - w]);
+      final text = w == null ? tie(v.scores[0], v.scores[1]) : win(game.sides[w], v.scores[w], v.scores[1 - w]);
+      // Word joiners keep a score like "5–0" on one line.
+      return text.replaceAllMapped(RegExp(r'(\d)–(\d)'), (m) => '${m[1]}\u2060–\u2060${m[2]}');
     }
 
     return Scaffold(
@@ -517,31 +528,11 @@ class _DreamTeamResults extends ConsumerWidget {
                         Text(roles[i].name, style: theme.textTheme.labelLarge?.copyWith(color: palette.textMuted)),
                         const SizedBox(height: GfSpace.s1),
                         for (var side = 0; side < 2; side++)
-                          Row(
-                            children: [
-                              Icon(
-                                game.state.votes[i] == side ? Icons.emoji_events_rounded : Icons.circle_outlined,
-                                size: 18,
-                                color: game.state.votes[i] == side ? palette.accent : palette.textMuted,
-                              ),
-                              const SizedBox(width: GfSpace.s2),
-                              if (game.card(game.state.teams[side][i])!.photo != null) ...[
-                                CardPhoto(
-                                  path: game.card(game.state.teams[side][i])!.photo,
-                                  name: game.card(game.state.teams[side][i])!.name,
-                                  size: 28,
-                                ),
-                                const SizedBox(width: GfSpace.s2),
-                              ],
-                              Expanded(
-                                child: Text(
-                                  '${game.sides[side]}: ${game.card(game.state.teams[side][i])!.name}',
-                                  style: TextStyle(fontWeight: game.state.votes[i] == side ? FontWeight.w700 : null),
-                                ),
-                              ),
-                              if (r.slotStats[i] != null)
-                                Text('${r.slotStats[i]![side]}', style: theme.textTheme.titleMedium),
-                            ],
+                          _VerdictRow(
+                            side: game.sides[side],
+                            card: game.card(game.state.teams[side][i])!,
+                            won: game.state.votes[i] == side,
+                            stat: r.slotStats[i]?[side],
                           ),
                       ],
                     ),
@@ -562,6 +553,69 @@ class _DreamTeamResults extends ConsumerWidget {
             ],
           ),
           const Positioned.fill(child: IgnorePointer(child: Confetti())),
+        ],
+      ),
+    );
+  }
+}
+
+/// One line of text a person may have typed, cut with "…" when it doesn't fit.
+class _OneLine extends StatelessWidget {
+  const _OneLine(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(text, maxLines: 1, overflow: TextOverflow.ellipsis);
+}
+
+/// One side's card for a role in the verdict: whose it was, then the card, then its hidden stat.
+class _VerdictRow extends StatelessWidget {
+  const _VerdictRow({required this.side, required this.card, required this.won, required this.stat});
+
+  final String side;
+  final DreamTeamCard card;
+  final bool won;
+  final int? stat;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final palette = GfPalette.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: GfSpace.s1),
+      child: Row(
+        children: [
+          Icon(
+            won ? Icons.emoji_events_rounded : Icons.circle_outlined,
+            size: 18,
+            color: won ? palette.accent : palette.textMuted,
+          ),
+          const SizedBox(width: GfSpace.s2),
+          if (card.photo != null) ...[
+            CardPhoto(path: card.photo, name: card.name, size: 36),
+            const SizedBox(width: GfSpace.s2),
+          ],
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  side,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(color: palette.textMuted),
+                ),
+                Text(
+                  card.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontWeight: won ? FontWeight.w700 : null),
+                ),
+              ],
+            ),
+          ),
+          if (stat != null) ...[const SizedBox(width: GfSpace.s2), Text('$stat', style: theme.textTheme.titleMedium)],
         ],
       ),
     );
