@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/app_localizations.dart';
@@ -139,7 +139,7 @@ class _PlayersScreenState extends ConsumerState<PlayersScreen> {
                       foregroundColor: theme.colorScheme.onPrimary,
                       child: Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w800)),
                     ),
-                    title: Text(name, style: theme.textTheme.titleMedium),
+                    title: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleMedium),
                     trailing: IconButton(
                       tooltip: l.playersRemove(name),
                       icon: const Icon(Icons.close_rounded),

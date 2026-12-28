@@ -379,7 +379,7 @@ function DeckEditor({
               return (
                 <li key={n} className="flex min-h-12 items-center gap-3">
                   <CardPhoto src={photo} name={n} size={44} />
-                  <span className="grow">{n}</span>
+                  <span className="line-clamp-2 min-w-0 grow">{n}</span>
                   {photo && (
                     <button
                       type="button"
@@ -397,7 +397,7 @@ function DeckEditor({
                     </button>
                   )}
                   <label
-                    className={`${secondary} inline-flex cursor-pointer items-center justify-center`}
+                    className={`${secondary} inline-flex shrink-0 cursor-pointer items-center justify-center`}
                   >
                     {photo ? 'Change' : 'Add photo'}
                     <input
@@ -467,7 +467,11 @@ function Draft({ game, act }: { game: Game; act: (a: DreamTeamAction) => void })
         </p>
         <h2 className="font-display text-3xl font-semibold">Pass the phone to {name}</h2>
         <p className="text-muted">Don’t peek at the next card!</p>
-        <button type="button" className={primary} onClick={() => setHandover(false)}>
+        <button
+          type="button"
+          className={`${primary} max-w-full truncate`}
+          onClick={() => setHandover(false)}
+        >
           I’m {name}
         </button>
       </div>
@@ -555,15 +559,18 @@ function Slots({
         const open = id === null && onPlace;
         const content = (
           <>
-            <span className="w-32 shrink-0 font-bold">{role}</span>
             {id && game.photos.get(id) && (
-              <CardPhoto src={game.photos.get(id)} name={game.cards.get(id)!.name} size={32} />
+              <CardPhoto src={game.photos.get(id)} name={game.cards.get(id)!.name} size={40} />
             )}
-            <span className={id ? 'font-bold' : 'text-muted'}>
-              {id ? game.cards.get(id)?.name : 'Empty'}
+            {/* The name sits under the role, so a long one gets the whole width. */}
+            <span className="min-w-0 grow py-2">
+              <span className={`block font-bold ${id ? 'text-muted' : ''}`}>{role}</span>{' '}
+              <span className={id ? 'line-clamp-2 font-bold' : 'block text-muted'}>
+                {id ? game.cards.get(id)?.name : 'Empty'}
+              </span>
             </span>
             {open && (
-              <span aria-hidden="true" className="ml-auto text-xl text-primary">
+              <span aria-hidden="true" className="text-xl text-primary">
                 ⊕
               </span>
             )}
@@ -617,13 +624,13 @@ function Vote({ game, act }: { game: Game; act: (a: DreamTeamAction) => void }) 
             }`}
           >
             <span>
-              <span className="block font-bold">{game.sides[side]}</span>
+              <span className="line-clamp-1 font-bold">{game.sides[side]}</span>{' '}
               {game.photos.get(card.id) && (
                 <span className="my-2 flex justify-center">
                   <CardPhoto src={game.photos.get(card.id)} name={card.name} size={96} square />
                 </span>
               )}
-              <span className="block font-display text-2xl font-semibold">{card.name}</span>
+              <span className="line-clamp-3 font-display text-2xl font-semibold">{card.name}</span>
               {blurbs.get(card.id) && <span className="block">{blurbs.get(card.id)}</span>}
               {s.votes[slot] === side && <span className="block font-bold">✓ Picked</span>}
             </span>
@@ -681,7 +688,7 @@ function Verdict({
           <li key={role} className="rounded-card border border-border bg-surface p-4">
             <p className="font-bold text-muted">{role}</p>
             {([0, 1] as const).map((side) => (
-              <p key={side} className="flex items-center gap-2">
+              <p key={side} className="mt-2 flex items-center gap-2">
                 <span aria-hidden="true">{game.state.votes[i] === side ? '🏆' : '○'}</span>
                 {game.photos.get(game.state.teams[side][i]!) && (
                   <CardPhoto
@@ -690,8 +697,13 @@ function Verdict({
                     size={28}
                   />
                 )}
-                <span className={game.state.votes[i] === side ? 'font-bold' : ''}>
-                  {game.sides[side]}: {game.cards.get(game.state.teams[side][i]!)?.name}
+                <span className="min-w-0 grow">
+                  <span className="line-clamp-1 text-sm text-muted">{game.sides[side]}</span>{' '}
+                  <span
+                    className={`line-clamp-2 ${game.state.votes[i] === side ? 'font-bold' : ''}`}
+                  >
+                    {game.cards.get(game.state.teams[side][i]!)?.name}
+                  </span>
                 </span>
                 {r.slotStats[i] && (
                   <span className="ml-auto font-bold">{r.slotStats[i]![side]}</span>

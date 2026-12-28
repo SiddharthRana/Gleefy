@@ -83,6 +83,71 @@ test('with Premium, make a deck of your own and play it (room vote only)', async
   await expect(page.getByRole('radio', { name: /Office Legends/ })).toBeVisible();
 });
 
+// People type these: they must wrap or shorten on a small phone, never push the page sideways.
+for (const [kind, letter] of [
+  ['unbroken', (n: number) => 'W'.repeat(n)],
+  ['worded', (n: number) => 'Maximiliana Featherstone Wellington Smythe'.slice(0, n)],
+] as const) {
+  test(`long names fit a 320px phone (${kind})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    const fits = async (screen: string) => {
+      if (process.env.SHOTS)
+        await page.screenshot({
+          path: `${process.env.SHOTS}/web-${kind}-${screen.replace(' ', '-')}.png`,
+          fullPage: true,
+        });
+      // Let entrance animations end: a card that tilts in is briefly wider.
+      await page.evaluate(() =>
+        Promise.allSettled(
+          document
+            .getAnimations()
+            .filter((x) => x.effect?.getComputedTiming().endTime !== Infinity)
+            .map((x) => x.finished),
+        ),
+      );
+      // Measured per element, so clipping the page can't hide a wide one. Confetti may fly off.
+      const wide = await page.evaluate(() =>
+        [...document.querySelectorAll('body *:not(.confetti-piece)')]
+          .filter((e) => e.getBoundingClientRect().right > document.documentElement.clientWidth + 1)
+          .map((e) => `${e.tagName} ${e.textContent?.slice(0, 40)}`),
+      );
+      expect(wide, `${screen} is wider than the phone`).toEqual([]);
+      const extra = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(extra, `${screen} scrolls sideways`).toBeLessThanOrEqual(0);
+    };
+    await signIn(page, true);
+    await page.goto('/play/dream-team');
+    await page.getByRole('button', { name: '+ Make your own deck' }).click();
+    await page.getByLabel('Deck name').fill(letter(30));
+    await page
+      .getByLabel('Cards, one per line')
+      .fill(Array.from({ length: 12 }, (_, i) => `${i + 10}${letter(38)}`).join('\n'));
+    await fits('deck editor');
+    await page.getByRole('button', { name: 'Save deck' }).click();
+    await page.getByRole('radio', { name: new RegExp(letter(30)) }).check();
+    await page.getByLabel('Side 1').fill(letter(20));
+    await page.getByLabel('Side 2').fill(`B${letter(19)}`);
+    await fits('setup');
+    await page.getByRole('button', { name: 'Start the draft' }).click();
+    await page.getByRole('button', { name: 'Tap to flip' }).click();
+    await fits('flipped card');
+    await page.getByRole('button', { name: /Empty/ }).first().click();
+    await fits('hand over');
+    await draftAll(page);
+    await fits('vote');
+    for (let role = 0; role < 5; role++)
+      await page.getByRole('button', { name: new RegExp(`^${letter(20)}`) }).click();
+    await page.getByRole('button', { name: 'See the verdict' }).click();
+    await expect(page.getByRole('heading', { name: /^The room says/ })).toBeVisible();
+    await fits('verdict');
+    // With the level badge now showing, the header keeps its side margin (fonts vary by system).
+    const nav = await page.getByRole('navigation', { name: 'Main' }).boundingBox();
+    expect(nav!.x + nav!.width).toBeLessThanOrEqual(304);
+  });
+}
+
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==',
   'base64',
