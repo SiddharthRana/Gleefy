@@ -16,7 +16,9 @@ onlyBuiltDependencies:
 ignoredBuiltDependencies:
   - '@scarf/scarf'
 
-# Patched versions of transitive dependencies of @sentry/node (GHSA-g3hv-75wg-m249, GHSA-3g3m-2fjr-6pw4).
+# Patched versions of transitive dependencies of @sentry/node (GHSA-g3hv-75wg-m249, GHSA-3g3m-2fjr-6pw4,
+# GHSA-cf2h-pxjq-68xw) and @nestjs/swagger (GHSA-mc5p-3gj7-h877).
 overrides:
-  minimatch@<11.0.1: ^11.0.1
+  minimatch@<11.0.7: 11.0.7
+  es-toolkit@>=1.26.0 <1.53.1: 1.53.1
   glob@>=9.0.0 <=14.0.1: ^14.0.2
