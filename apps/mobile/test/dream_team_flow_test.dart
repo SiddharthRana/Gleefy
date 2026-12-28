@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gleefy/game/dream_team_engine.dart';
 import 'package:gleefy/state/dream_team.dart';
 import 'package:gleefy/state/progress.dart';
+import 'package:gleefy/theme/app_theme.dart';
 
 import 'accessibility_test.dart' show checkGuidelines;
 import 'premium_test.dart' show go;
@@ -52,7 +53,7 @@ void main() {
       await tapIt(tester, find.text(role.isEven ? 'Ana' : 'Ben'));
     }
     await tapIt(tester, find.text('See the verdict'));
-    expect(find.text('The room says: Ana wins 3–2'), findsOneWidget);
+    expect(find.text('The room says: Ana wins 3\u2060–\u20602'), findsOneWidget);
     expect(find.textContaining('The stats say'), findsOneWidget);
     expect(h.container.read(progressProvider).modesPlayed, contains('dream-team'));
 
@@ -61,6 +62,30 @@ void main() {
   });
 
   for (final dark in [false, true]) {
+    testWidgets('the selected role chip stays readable (${dark ? 'dark' : 'light'})', (tester) async {
+      final theme = buildTheme(dark ? Brightness.dark : Brightness.light);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: Row(
+              children: [
+                for (final on in [true, false]) ChoiceChip(label: Text('$on'), selected: on, onSelected: (_) {}),
+              ],
+            ),
+          ),
+        ),
+      );
+      Color labelColor(String text) => DefaultTextStyle.of(tester.element(find.text(text))).style.color!;
+      double contrast(Color a, Color b) {
+        final l = [a.computeLuminance(), b.computeLuminance()]..sort();
+        return (l[1] + 0.05) / (l[0] + 0.05);
+      }
+
+      expect(contrast(labelColor('true'), theme.colorScheme.secondaryContainer), greaterThanOrEqualTo(4.5));
+      expect(contrast(labelColor('false'), theme.colorScheme.surface), greaterThanOrEqualTo(4.5));
+    });
+
     testWidgets('Dream Team screens meet the accessibility guidelines (${dark ? 'dark' : 'light'})', (tester) async {
       final h = await pumpApp(
         tester,

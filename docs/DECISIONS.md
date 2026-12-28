@@ -177,3 +177,11 @@ Short, dated records of non-trivial choices. Newest first.
 **Placeholder brand.** An original geometric mark (two overlapping answer circles and a spark) drawn in code; launcher icons generated from it. Replace with a designed logo before launch.
 
 **Website says "Android app coming soon"** rather than linking to a store listing that doesn't exist, and lists unbuilt modes as "In development" without links. Question counts on the site are computed from the real pack.
+
+**Dependency refresh, 2026-12-28.** Flutter 3.50 with the separate `material_ui` and `cupertino_ui` packages (`package:flutter/material.dart` is deprecated), Node 24 LTS, pnpm 12, Next.js 16.5, helmet 9. Held back on purpose:
+
+- **TypeScript 7**: `@nestjs/cli` and `typescript-eslint` only support 6.0.
+- **`@types/node` 26**: it follows the Node version we run (24).
+- **Supabase CLI and its setup action**: an unpinned upgrade broke a deploy before; bump them on their own and watch the warmup deploy.
+
+pnpm 12 refuses packages published less than a day ago (`minimumReleaseAge`). Pick the previous version rather than switching that off.

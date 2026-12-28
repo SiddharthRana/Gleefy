@@ -25,8 +25,8 @@ All five phases are complete in code. What's left is the owner's launch work in 
 pnpm install
 pnpm --filter "./packages/*" run build
 # Flutter isn't preinstalled; this worked here:
-curl -sSLO https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.47.9-stable.tar.xz
-tar xf flutter_linux_3.47.9-stable.tar.xz -C /opt && git config --global --add safe.directory /opt/flutter
+curl -sSLO https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.4-stable.tar.xz
+tar xf flutter_linux_3.50.4-stable.tar.xz -C /opt && git config --global --add safe.directory /opt/flutter
 export PATH=/opt/flutter/bin:$PATH
 cd apps/mobile && flutter pub get
 ```

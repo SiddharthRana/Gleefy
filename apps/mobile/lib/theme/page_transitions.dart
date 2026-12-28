@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Page changes that feel like dealing a card: the new page springs up into place (a small rise,
 /// growing from 92% with a slight overshoot, fading in) while the page underneath shrinks back.
